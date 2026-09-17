@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadTargets, parseIdList } from "../src/config";
 import { modalValues } from "../src/discord";
-import { buildIssueBody, cleanTitle, inlineCode, neutralizeMentions } from "../src/sanitize";
+import { buildIssueBody, cleanText, cleanTitle, inlineCode, neutralizeMentions } from "../src/sanitize";
 import { hexToBytes } from "../src/verify";
 
 describe("loadTargets", () => {
@@ -48,7 +48,13 @@ describe("helpers", () => {
 
 describe("sanitize", () => {
   it("breaks mentions without removing the text", () => {
-    expect(neutralizeMentions("hi @octocat")).toBe("hi @​octocat");
+    expect(neutralizeMentions("hi @octocat")).toBe(`hi @${String.fromCharCode(0x200b)}octocat`);
+  });
+
+  it("strips control chars but keeps tabs and newlines", () => {
+    // built from char codes so no invisible characters live in this file
+    const dirty = `a${String.fromCharCode(0)}b${String.fromCharCode(7)}c${String.fromCharCode(127)}\td\r\ne`;
+    expect(cleanText(dirty)).toBe("abc\td\ne");
   });
 
   it("flattens and caps titles", () => {
