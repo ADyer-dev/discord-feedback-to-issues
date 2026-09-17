@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "spire-qol": { "name": "Spire QoL", "repo": "ADyer-dev/sts2-spire-qol" },
+    "event-atlas": { "name": "Event Atlas", "repo": "ADyer-dev/sts2-event-atlas" },
+    "draw-the-spire": { "name": "Draw the Spire", "repo": "ADyer-dev/sts2-draw-the-spire" }
+  },
+  "ideas": { "name": "Mod ideas", "repo": "ADyer-dev/sts2-mod-ideas" }
+}

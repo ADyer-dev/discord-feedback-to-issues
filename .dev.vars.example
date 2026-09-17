@@ -1,0 +1,9 @@
+# copy to .dev.vars (gitignored). read by `wrangler dev` and `npm run register`
+
+# worker runtime secret: fine-grained pat, issues read/write on the allowlisted repos only
+GITHUB_TOKEN=
+
+# register script only; never deployed to the worker
+DISCORD_APP_ID=
+DISCORD_BOT_TOKEN=
+DISCORD_GUILD_ID=

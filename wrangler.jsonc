@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "discord-feedback-to-issues",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+
+  // workers.dev url is the discord interactions endpoint; no custom domain needed
+  "workers_dev": true,
+
+  // keeps request logs queryable in the dashboard for triaging failed submissions
+  "observability": { "enabled": true },
+
+  // non-secret config. secrets (GITHUB_TOKEN) are set with `wrangler secret put`
+  "vars": {
+    // discord application public key; public by design, used to verify request signatures
+    "DISCORD_PUBLIC_KEY": "3bb7d3374b59ed20b8bf85d3e91e0b819147f5c8ba4032fd9217c43cdf110b28",
+    // comma separated guild ids allowed to file issues. empty = reject everything (fail closed)
+    "ALLOWED_GUILD_IDS": "402337044128595969",
+    // comma separated channel ids where the commands work. empty = any channel in an allowed guild
+    "ALLOWED_CHANNEL_IDS": "1549992176132423730",
+    // "true" adds the submitter's discord name + id to the issue footer. set "false" for public repos
+    "INCLUDE_SUBMITTER": "true",
+    // "true" posts a public one-liner per filed issue so the channel sees what is already reported
+    "ANNOUNCE_IN_CHANNEL": "true"
+  },
+
+  // per-user submission throttle. period must be 10 or 60. counts are per cloudflare
+  // location and eventually consistent, which is fine for abuse damping (not billing)
+  "ratelimits": [
+    {
+      "name": "FEEDBACK_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 3, "period": 60 }
+    }
+  ]
+}

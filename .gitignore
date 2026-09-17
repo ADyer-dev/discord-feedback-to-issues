@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+# local secrets for wrangler dev and the register script
+.dev.vars
+.env
