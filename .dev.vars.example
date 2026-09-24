@@ -1,6 +1,7 @@
 # copy to .dev.vars (gitignored). read by `wrangler dev` and `npm run register`
 
-# worker runtime secret: fine-grained pat, issues read/write on the allowlisted repos only
+# worker runtime secret: fine-grained pat with issues read/write on the allowlisted
+# repos, plus contents read/write on the attachments repo (screenshots) only
 GITHUB_TOKEN=
 
 # register script only; never deployed to the worker
