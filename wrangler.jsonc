@@ -20,8 +20,9 @@
     "ALLOWED_CHANNEL_IDS": "1549992176132423730",
     // "true" adds the submitter's discord name + id to the issue footer. set "false" for public repos
     "INCLUDE_SUBMITTER": "true",
-    // "true" posts a public one-liner per filed issue so the channel sees what is already reported
-    "ANNOUNCE_IN_CHANNEL": "true"
+    // "true" posts a public one-liner per filed issue so the channel sees what is already reported.
+    // off so the pinned panel stays the only message in the read-only feedback channel
+    "ANNOUNCE_IN_CHANNEL": "false"
   },
 
   // per-user submission throttle. period must be 10 or 60. counts are per cloudflare

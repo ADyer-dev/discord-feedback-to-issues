@@ -2,7 +2,7 @@
   "name": "discord-feedback-to-issues",
   "version": "0.1.0",
   "private": true,
-  "description": "discord /feedback slash command that files github issues, hosted on a cloudflare worker",
+  "description": "discord button panel + forms (with screenshots) that file github issues, hosted on a cloudflare worker",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",

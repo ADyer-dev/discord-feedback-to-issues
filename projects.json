@@ -4,5 +4,6 @@
     "event-atlas": { "name": "Event Atlas", "repo": "ADyer-dev/sts2-event-atlas" },
     "draw-the-spire": { "name": "Draw the Spire", "repo": "ADyer-dev/sts2-draw-the-spire" }
   },
-  "ideas": { "name": "Mod ideas", "repo": "ADyer-dev/sts2-mod-ideas" }
+  "ideas": { "name": "Mod ideas", "repo": "ADyer-dev/sts2-mod-ideas" },
+  "attachments": { "repo": "ADyer-dev/sts2-feedback-attachments" }
 }

@@ -14,7 +14,7 @@ export interface Env {
 }
 
 export interface Project {
-  // display name shown in the discord dropdown and modal title
+  // display name shown in the discord dropdown and replies
   name: string;
   // "owner/repo" that receives the issue
   repo: string;
@@ -23,19 +23,34 @@ export interface Project {
   shareLink: boolean;
 }
 
-export interface Targets {
-  // allowlist behind the /feedback project dropdown
-  projects: ReadonlyMap<string, Project>;
-  // single destination for /idea; null disables the command
-  ideas: Project | null;
+// where screenshots are committed. a repo of its own so mod repos never carry
+// binary blobs and every screenshot has one predictable home
+export interface AttachmentTarget {
+  // "owner/repo" that receives the files
+  repo: string;
 }
 
-// keys travel inside the modal custom_id, so keep them short and delimiter-free
+export interface Targets {
+  // allowlist behind the mod dropdown in the form
+  projects: ReadonlyMap<string, Project>;
+  // catch-all for ideas not tied to a listed mod; shown as the last dropdown
+  // option, null hides it
+  ideas: Project | null;
+  // null hides the screenshot field
+  attachments: AttachmentTarget | null;
+}
+
+// keys travel inside modal select values, so keep them short and delimiter-free
 const KEY_PATTERN = /^[a-z0-9-]{1,32}$/;
 // strict owner/repo shape; blocks path tricks like "a/b/../../user" in the api url
 const REPO_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
-// discord caps choices per option at 25
-const MAX_PROJECTS = 25;
+// discord caps string select options at 25; one slot is kept for the ideas entry
+const MAX_PROJECTS = 24;
+// select value that routes to the ideas repo; reserved so a project key can
+// never shadow it (loadTargets rejects it)
+export const IDEAS_KEY = "ideas";
+// extra label on everything filed to the ideas repo
+export const IDEAS_LABEL = "mod-idea";
 
 function parseProject(where: string, value: unknown): Project {
   const p = value as Partial<Project> | null;
@@ -49,13 +64,26 @@ function parseProject(where: string, value: unknown): Project {
   return { name: p.name, repo: p.repo, shareLink: p.shareLink === true };
 }
 
+function parseAttachments(value: unknown): AttachmentTarget {
+  const a = value as Partial<AttachmentTarget> | null;
+  if (!a || typeof a !== "object") throw new Error("attachments: must be an object");
+  if (typeof a.repo !== "string" || !REPO_PATTERN.test(a.repo) || a.repo.includes("..")) {
+    throw new Error('attachments: repo must be "owner/repo"');
+  }
+  return { repo: a.repo };
+}
+
 // validates the allowlist once at module load so a bad projects.json fails the
 // deploy/first request loudly instead of misrouting issues later
 export function loadTargets(raw: unknown): Targets {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     throw new Error("projects.json must be an object");
   }
-  const { projects: rawProjects, ideas: rawIdeas } = raw as { projects?: unknown; ideas?: unknown };
+  const {
+    projects: rawProjects,
+    ideas: rawIdeas,
+    attachments: rawAttachments,
+  } = raw as { projects?: unknown; ideas?: unknown; attachments?: unknown };
   if (typeof rawProjects !== "object" || rawProjects === null || Array.isArray(rawProjects)) {
     throw new Error('projects.json: "projects" must be an object keyed by project key');
   }
@@ -66,43 +94,35 @@ export function loadTargets(raw: unknown): Targets {
   const projects = new Map<string, Project>();
   for (const [key, value] of entries) {
     if (!KEY_PATTERN.test(key)) throw new Error(`invalid project key: ${key}`);
+    if (key === IDEAS_KEY) throw new Error(`project key "${IDEAS_KEY}" is reserved for the ideas repo`);
     projects.set(key, parseProject(`project ${key}`, value));
   }
   const ideas = rawIdeas === undefined || rawIdeas === null ? null : parseProject("ideas", rawIdeas);
-  return { projects, ideas };
+  const attachments =
+    rawAttachments === undefined || rawAttachments === null ? null : parseAttachments(rawAttachments);
+  return { projects, ideas, attachments };
 }
 
 export const TARGETS = loadTargets(rawConfig);
 
 interface Kind {
-  // choice text in the slash command
+  // human readable kind, shown in the type dropdown, modal title and issue footer
   name: string;
-  // github label for this kind; null = base labels only
-  label: string | null;
+  // github label for this kind
+  label: string;
 }
 
-// kinds offered by /feedback (about an existing mod)
+// feedback types offered in the form's second dropdown. keys travel inside the
+// select value and are re-validated on submit.
 export const FEEDBACK_TYPES = {
   bug: { name: "Bug", label: "bug" },
   idea: { name: "Idea / request", label: "enhancement" },
-  other: { name: "Other", label: null },
-} as const satisfies Record<string, Kind>;
-
-// kinds offered by /idea (not tied to an existing mod)
-export const IDEA_KINDS = {
-  "new-mod": { name: "New mod idea", label: "mod-idea" },
-  general: { name: "General feedback", label: "general-feedback" },
 } as const satisfies Record<string, Kind>;
 
 export type FeedbackType = keyof typeof FEEDBACK_TYPES;
-export type IdeaKind = keyof typeof IDEA_KINDS;
 
 export function isFeedbackType(value: unknown): value is FeedbackType {
   return typeof value === "string" && Object.hasOwn(FEEDBACK_TYPES, value);
-}
-
-export function isIdeaKind(value: unknown): value is IdeaKind {
-  return typeof value === "string" && Object.hasOwn(IDEA_KINDS, value);
 }
 
 // labels on every issue so triage can filter on source and state
