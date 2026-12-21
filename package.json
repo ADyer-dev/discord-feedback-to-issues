@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "discord button panel + forms (with screenshots) that file github issues, hosted on a cloudflare worker",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
